@@ -20,9 +20,9 @@ const PHOTO_SIZE = 33;
 type FormDataProps = {
     name: string;
     email: string;
-    password: string;
-    old_password: string;
-    confirm_password: string;
+    password: string | null;
+    old_password: string | null;
+    confirm_password: string | null;
 }
 
 const profileSchema = yup.object({
@@ -64,10 +64,13 @@ export function Profile() {
     const { user, updateUserProfile } = useAuth();
     const { control, handleSubmit, formState: { errors } } = useForm<FormDataProps>({
         defaultValues: {
-            name: user.name,
-            email: user.email
+            name: user.name || '',
+            email: user.email || '',
+            password: null,
+            old_password: null,
+            confirm_password: null
         },
-        resolver: yupResolver(profileSchema)
+        resolver: yupResolver(profileSchema) as any
     })
 
     async function handleUserPhotoSelect() {
@@ -88,7 +91,7 @@ export function Profile() {
             if (photoSelected.assets[0].uri) {
                 const photoInfo = await FileSystem.getInfoAsync(photoSelected.assets[0].uri)
 
-                if (photoInfo.size && (photoInfo.size / 1024 / 1024) > 5) {
+                if (photoInfo.exists && 'size' in photoInfo && photoInfo.size && (photoInfo.size / 1024 / 1024) > 5) {
                     return toast.show({
                         title: 'Essa imagem é muito grande. Escolha uma de até 5MB.',
                         placement: 'top',
@@ -247,7 +250,7 @@ export function Profile() {
                                 placeholder="Nova senha"
                                 secureTextEntry
                                 onChangeText={onChange}
-                                value={value}
+                                value={value || ''}
                                 errorMessage={errors.password?.message}
                             />
                         )}
@@ -262,7 +265,7 @@ export function Profile() {
                                 placeholder="Confirme a nova senha"
                                 secureTextEntry
                                 onChangeText={onChange}
-                                value={value}
+                                value={value || ''}
                                 errorMessage={errors.confirm_password?.message}
                                 returnKeyType="send"
                             />
